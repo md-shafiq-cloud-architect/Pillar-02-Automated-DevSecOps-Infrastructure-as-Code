@@ -1,3 +1,5 @@
+# Topic: Code 05 Cicd Policy Validator Gate
+# Cloud, Pillar & Subject: AWS | Pillar-02 Automated DevSecOps & IaC | Subject-01 CI/CD IAM Access Analyzer
 import json
 import boto3
 from botocore.exceptions import ClientError

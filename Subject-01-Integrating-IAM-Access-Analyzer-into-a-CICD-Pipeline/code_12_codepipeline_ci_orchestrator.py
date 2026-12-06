@@ -1,3 +1,5 @@
+# Topic: Code 12 Codepipeline Ci Orchestrator
+# Cloud, Pillar & Subject: AWS | Pillar-02 Automated DevSecOps & IaC | Subject-01 CI/CD IAM Access Analyzer
 import json
 import boto3
 from botocore.exceptions import ClientError
@@ -47,9 +49,9 @@ def ensure_ci_pipeline(cp_client, pipeline_role_arn):
             {
                 "name": "Source",
                 "actions": [{
-                    "name": "CodeCommitSource",
-                    "actionTypeId": {"category": "Source", "owner": "AWS", "provider": "CodeCommit", "version": "1"},
-                    "configuration": {"RepositoryName": "cicd-workshop", "BranchName": "main"},
+                    "name": "GitHubSource",
+                    "actionTypeId": {"category": "Source", "owner": "AWS", "provider": "CodeStarSourceConnection", "version": "1"},
+                    "configuration": {"FullRepositoryId": "md-shafiq-cloud-architect/cicd-workshop", "BranchName": "main"},
                     "outputArtifacts": [{"name": "SourceOutput"}]
                 }]
             },

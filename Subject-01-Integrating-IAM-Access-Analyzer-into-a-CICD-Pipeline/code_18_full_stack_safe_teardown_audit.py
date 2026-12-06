@@ -1,3 +1,5 @@
+# Topic: Code 18 Full Stack Safe Teardown Audit
+# Cloud, Pillar & Subject: AWS | Pillar-02 Automated DevSecOps & IaC | Subject-01 CI/CD IAM Access Analyzer
 import json
 import boto3
 from botocore.exceptions import ClientError

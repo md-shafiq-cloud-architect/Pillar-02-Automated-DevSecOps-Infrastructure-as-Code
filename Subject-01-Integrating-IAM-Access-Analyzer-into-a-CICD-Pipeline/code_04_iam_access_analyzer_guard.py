@@ -1,3 +1,5 @@
+# Topic: Code 04 Iam Access Analyzer Guard
+# Cloud, Pillar & Subject: AWS | Pillar-02 Automated DevSecOps & IaC | Subject-01 CI/CD IAM Access Analyzer
 import json
 import uuid
 import boto3
