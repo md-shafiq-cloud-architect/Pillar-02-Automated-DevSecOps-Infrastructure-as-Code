@@ -1,6 +1,7 @@
 import json
 import boto3
 from botocore.exceptions import ClientError
+# Linked Notes: Pillar-02 Subject-01 -> Notes [4, 24, 25, 29, 30]
 
 OWNER = "MD SHAFIQUL ISLAM SHRABAN"
 EXPECTED_ACCOUNT_ID = "123456789012"

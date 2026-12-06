@@ -1,6 +1,7 @@
 import json
 import uuid
 import boto3
+# Linked Notes: Pillar-02 Subject-01 -> Notes [2, 5]
 from botocore.exceptions import ClientError
 
 OWNER = "MD SHAFIQUL ISLAM SHRABAN"

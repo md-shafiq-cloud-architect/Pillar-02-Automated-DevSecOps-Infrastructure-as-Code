@@ -1,6 +1,7 @@
 import json
 import boto3
 from botocore.exceptions import ClientError
+# Linked Notes: Pillar-02 Subject-01 -> Notes [1, 18, 19]
 
 OWNER = "MD SHAFIQUL ISLAM SHRABAN"
 GITHUB_USER = "md-shafiq-cloud-architect"
