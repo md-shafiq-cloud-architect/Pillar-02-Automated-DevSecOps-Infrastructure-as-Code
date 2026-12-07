@@ -22,3 +22,5 @@
 | `code_16` | `code_16_alb_fargate_healthcheck_guard.py` | `Subject-01-Integrating-IAM-Access-Analyzer-into-a-CICD-Pipeline/code_16_alb_fargate_healthcheck_guard.py` | Verified — `Notes [8, 27]` |
 | `code_17` | `code_17_prod_manual_approval_gate.py` | `Subject-01-Integrating-IAM-Access-Analyzer-into-a-CICD-Pipeline/code_17_prod_manual_approval_gate.py` | Verified — `Notes [4, 24, 25, 29, 30]` |
 | `code_18` | `code_18_full_stack_safe_teardown_audit.py` | `Subject-01-Integrating-IAM-Access-Analyzer-into-a-CICD-Pipeline/code_18_full_stack_safe_teardown_audit.py` | Verified — `Notes [2, 31]` |
+
+| **Subject-02** | `Subject-02-How-CloudFormation-Works` | End-to-end AWS CloudFormation IaC governance, Change Sets, Drift, StackSets, Git Sync & Nov 2026 Proactive Hooks (300k Stack Quota) | 20 | Completed |
