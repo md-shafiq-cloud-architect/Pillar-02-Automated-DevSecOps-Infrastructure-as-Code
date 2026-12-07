@@ -1,5 +1,6 @@
 # Pillar-02-Automated-DevSecOps-Infrastructure-as-Code
 
+
 ### 🔗 Subject-02: How AWS CloudFormation Works
 
 | Code File (Tap to Open) | Linked PDF Serials |
