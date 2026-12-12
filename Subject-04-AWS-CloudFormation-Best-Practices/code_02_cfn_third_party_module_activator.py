@@ -1,0 +1,61 @@
+# Topic: Third-Party Public CloudFormation Module Activation & Major Version Guard
+# Keywords/Synonyms: cloudformation, activate-type, deactivate-type, alias, major-version
+# Cloud, Pillar & Subject: AWS | Pillar-02-Automated-DevSecOps-IaC | Subject-04-AWS-CloudFormation-Best-Practices
+# Linked Notes: Subject-04 -> Notes [2]
+
+import os
+import boto3
+from botocore.exceptions import ClientError
+
+EXPECTED_ACCOUNT_ID = os.getenv("EXPECTED_ACCOUNT_ID", "123456789012")
+LEAST_PRIVILEGE_POLICY = {
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ControlledThirdPartyExtensionActivation",
+            "Effect": "Allow",
+            "Action": [
+                "cloudformation:ActivateType",
+                "cloudformation:DeactivateType",
+                "cloudformation:DescribeType",
+            ],
+            "Resource": "*",
+        }
+    ],
+}
+
+def verify_account_lock(sts_client=None):
+    client = sts_client or boto3.client("sts")
+    caller_account = client.get_caller_identity().get("Account")
+    if caller_account != EXPECTED_ACCOUNT_ID:
+        raise PermissionError(f"Rogue AWS Account detected: {caller_account}")
+    return caller_account
+
+def activate_verified_public_module(cfn_client, public_type_arn, alias_name, major_version, exec_role_arn):
+    if not public_type_arn.startswith("arn:aws:cloudformation:"):
+        raise ValueError("Valid PublicTypeArn is mandatory for third-party module activation")
+    if not isinstance(major_version, int) or major_version < 1:
+        raise ValueError("Explicit positive integer MajorVersion must be pinned to prevent drift")
+    if not exec_role_arn.startswith("arn:aws:iam::"):
+        raise ValueError("Least-privilege IAM ExecutionRoleArn is required")
+    kwargs = {
+        "Type": "MODULE",
+        "PublicTypeArn": public_type_arn,
+        "ExecutionRoleArn": exec_role_arn,
+        "MajorVersion": major_version,
+        "AutoUpdate": False,
+    }
+    if alias_name:
+        kwargs["TypeNameAlias"] = alias_name
+    try:
+        resp = cfn_client.activate_type(**kwargs)
+        return {"ActivatedArn": resp["Arn"], "MajorVersion": major_version, "AutoUpdate": False}
+    except ClientError as exc:
+        raise RuntimeError(f"Third-party module activation failed: {exc.response['Error']['Code']}") from exc
+
+def cleanup_resources(cfn_client, activated_arn):
+    try:
+        cfn_client.deactivate_type(Arn=activated_arn)
+    except ClientError:
+        pass
+    return {"status": "DEACTIVATED_MODULE", "Arn": activated_arn}
