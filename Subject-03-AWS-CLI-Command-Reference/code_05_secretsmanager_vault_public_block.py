@@ -1,0 +1,69 @@
+# Topic: Secrets Manager Encrypted Vault Creation & Public Policy Block
+# Keywords/Synonyms: secretsmanager, create-secret, put-resource-policy, get-secret-value, kms
+# Cloud, Pillar & Subject: AWS | Pillar-02-Automated-DevSecOps-IaC | Subject-03-AWS-CLI-Command-Reference
+# Linked Notes: Subject-03 -> Notes [3]
+
+import json
+import os
+import re
+import boto3
+from botocore.exceptions import ClientError
+
+EXPECTED_ACCOUNT_ID = os.getenv("EXPECTED_ACCOUNT_ID", "123456789012")
+LEAST_PRIVILEGE_POLICY = {
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "AllowScopedRoleReadSecret",
+            "Effect": "Allow",
+            "Principal": {"AWS": f"arn:aws:iam::{EXPECTED_ACCOUNT_ID}:role/devsecops/AppCryptoRole"},
+            "Action": "secretsmanager:GetSecretValue",
+            "Resource": "*",
+        }
+    ],
+}
+
+
+def verify_account_lock(sts_client=None):
+    client = sts_client or boto3.client("sts")
+    caller_account = client.get_caller_identity().get("Account")
+    if caller_account != EXPECTED_ACCOUNT_ID:
+        raise PermissionError(f"Rogue AWS Account detected: {caller_account}")
+    return caller_account
+
+
+def provision_locked_secret(sm_client, secret_name, secret_payload, kms_key_arn, resource_policy=None):
+    if re.search(r"-[A-Za-z0-9]{6}$", secret_name):
+        raise ValueError("Secret name must not end with hyphen + 6 characters (AWS suffix collision)")
+    policy_obj = resource_policy or LEAST_PRIVILEGE_POLICY
+    if '"Principal": "*"' in json.dumps(policy_obj) or '"AWS": "*"' in json.dumps(policy_obj):
+        raise ValueError("Wildcard principal blocked on Secrets Manager resource policy")
+    try:
+        sec_resp = sm_client.create_secret(
+            Name=secret_name,
+            Description="KMS-encrypted application credential vault",
+            KmsKeyId=kms_key_arn,
+            SecretString=json.dumps(secret_payload),
+            Tags=[{"Key": "Compliance", "Value": "ZeroTrust"}],
+        )
+        secret_arn = sec_resp["ARN"]
+        sm_client.put_resource_policy(
+            SecretId=secret_arn,
+            ResourcePolicy=json.dumps(policy_obj),
+            BlockPublicPolicy=True,
+        )
+        return {"ARN": secret_arn, "VersionId": sec_resp.get("VersionId")}
+    except ClientError as exc:
+        raise RuntimeError(f"Secrets Manager provisioning failed: {exc.response['Error']['Code']}") from exc
+
+
+def cleanup_resources(sm_client, secret_id):
+    try:
+        sm_client.delete_resource_policy(SecretId=secret_id)
+    except ClientError:
+        pass
+    try:
+        sm_client.delete_secret(SecretId=secret_id, ForceDeleteWithoutRecovery=True)
+    except ClientError:
+        pass
+    return {"status": "DELETED", "SecretId": secret_id}
